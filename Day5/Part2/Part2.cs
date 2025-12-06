@@ -8,8 +8,7 @@ public class Part2
     public long Run()
     {
         var ranges = new List<IngredientRange>();
-        var freshIds = new List<long>();
-        foreach (var line in _test)
+        foreach (var line in _data)
         {
             if (line.Contains("-"))
             {
@@ -18,53 +17,41 @@ public class Part2
             }
         }
 
-        var min = ranges.Min(r => r.Start);
-
-        var megaRanges = new List<IngredientRange>();
-        var minRange = ranges.First(r => r.Start == min);
-        megaRanges.Add(minRange);
-        
-        foreach (var range in ranges)
+        while (true)
         {
-            var inMegaRanges = false;
-            foreach (var megaRange in megaRanges)
+            var nrOfRangesBeforeMerge = ranges.Count;
+            
+            foreach (var range in ranges)
             {
-                if (range.IsInRange(megaRange.Start) && range.End > megaRange.End)
+                var overlappingRange =
+                    ranges.FirstOrDefault(r => 
+                        (r.IsInRange(range.Start) || r.IsInRange(range.End)) 
+                        && r != range
+                        && r.MarkedForDeletion == false);
+                if (overlappingRange != null)
                 {
-                    megaRange.End = range.End;
-                    inMegaRanges = true;
-                    break;
-                }
-                if (range.IsInRange(megaRange.Start) && range.IsInRange(megaRange.End))
-                {
-                    
-                    inMegaRanges = true;
-                    break;
-                }
-                if (range.IsInRange(megaRange.End) && range.Start < megaRange.Start)
-                {
-                    megaRange.Start = range.Start;
-                    inMegaRanges = true;
-                    break;
+                    overlappingRange.MarkedForDeletion = false;
+                    overlappingRange.Start = Math.Min(range.Start, overlappingRange.Start);
+                    overlappingRange.End = Math.Max(range.End, overlappingRange.End);
+                    range.MarkedForDeletion = true;
                 }
             }
-
-            if (!inMegaRanges)
+            
+            ranges.RemoveAll(r => r.MarkedForDeletion);
+            var nrOfRangesAfterMerge = ranges.Count;
+            
+            if (nrOfRangesAfterMerge == nrOfRangesBeforeMerge)
             {
-                megaRanges.Add(range);
+                break;
             }
         }
 
         long freshIdSum = 0;
-        foreach (var megaRange in megaRanges)
+        foreach (var range in ranges)
         {
-            freshIdSum += megaRange.End - megaRange.Start;
+            freshIdSum += range.End - range.Start + 1;
         }
         
-        foreach (var megaRange in megaRanges)
-        {
-            freshIdSum += megaRange.End - megaRange.Start;
-        }
         return freshIdSum;
     }
 
@@ -72,6 +59,7 @@ public class Part2
     {
         public long Start = start;
         public long End = end;
+        public bool MarkedForDeletion;
 
         public bool IsInRange(long id)
         {

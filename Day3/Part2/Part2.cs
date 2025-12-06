@@ -8,7 +8,7 @@ public class Part2
     public long Run()
     {
         var banks = new List<BatteryBank>();
-        foreach (var bank in _test)
+        foreach (var bank in _data)
         {
             banks.Add(new BatteryBank(bank));
         }
@@ -27,56 +27,62 @@ public class BatteryBank
         var batteryBank = new Battery[bank.Length];
         for (int i = 0; i < bank.Length; i++)
         {
-            batteryBank[i] = new Battery(bank[i]);
+            batteryBank[i] = new Battery(bank[i], i);
         }
         Joltage = FindMaxJoltage(batteryBank);
     }
 
     private long FindMaxJoltage(Battery[] batteryBank)
     {
-        for (var i = 9; i >= 0; i--)
+        var startPosition = 0;
+        for (var i = 11; i >= 0; i--)
         {
-            for (int j = 0; j < batteryBank.Length; j++)
+            var reducedBank = batteryBank[startPosition..^i]; 
+            var battery = reducedBank.Where(b => b.On == false).OrderByDescending(b => b.Joltage).First();
+            startPosition = battery.Index + 1;
+            
+            // Are there higher numbers on to the right? Then look for the rightemost battery
+            var reducedBank2 = batteryBank[startPosition..];
+            if (reducedBank2.Any(b => b.On && b.Joltage > battery.Joltage))
             {
-                if (batteryBank.Count(b => b.On) >= 12)
-                {
-                    break;
-                }
-                if (batteryBank[j].Joltage == i)
-                {
-                    batteryBank[j].On = true;
-                }
+                var battery2 = reducedBank2.Where(b => b.On == false).OrderBy(b => b.Joltage).Last();
+                battery2.On = true;
             }
-        }
-        
-        // ABove is a decent guess. Let us keep it for now.
-
-        var aSwitchHappend = true;
-        while (aSwitchHappend)
-        {
-            aSwitchHappend = false;
-            for (var i = 0; i < batteryBank.Length; i++)
+            else
             {
-                //var anyBatteriesAfterWithHigherJoltage
-                var joltage = batteryBank[i].Joltage;
-                
+                battery.On = true;    
             }
 
+            // foreach (var battery1 in batteryBank)
+            // {
+            //     battery1.Print();
+            // }
+            // Console.WriteLine();
         }
 
-        var onBatteries = batteryBank.Where(b => b.On);
-        var maxJoltString = "";
-        foreach (var battery in onBatteries)
+        var joltageString = "";
+        foreach (var battery in batteryBank.Where(b => b.On))
         {
-            maxJoltString += battery.Joltage.ToString();
+            joltageString += battery.Joltage;
         }
-        Console.WriteLine(maxJoltString);
-        return long.Parse(maxJoltString);
+        Console.WriteLine(joltageString);
+        return long.Parse(joltageString);
     }
 }
 
-public class Battery(char i)
+public class Battery(char i, int index)
 {
     public int Joltage = int.Parse(i.ToString());
     public bool On = false;
+    public int Index = index;
+
+    public void Print()
+    {
+        if (On)
+        {
+            Console.ForegroundColor = ConsoleColor.Yellow;
+        }
+        Console.Write($"{Joltage}");
+        Console.ResetColor();
+    }
 }

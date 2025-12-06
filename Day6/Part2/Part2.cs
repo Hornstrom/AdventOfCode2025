@@ -9,42 +9,86 @@ public class Part2
 
     public long Run()
     {
-        var dataSource = _test;
+        var dataSource = _data;
 
-        var newNumbers = false;
+        var numberWorkingString = "";
+        
+        var operationRegex = new Regex("[+*]");
+        var operations = operationRegex.Matches(dataSource[^1]);
+
+        var problems = new List<MathProblem>();
+        
         for (int i = 0; i < dataSource[0].Length; i++)
         {
-            
-            if (dataSource[4][i] == ' ') continue;
-            for (int j = 0; j < dataSource.Length - 1; j++)
+            var operationsLine = dataSource[^1];
+            if (operationsLine[i] != '+' && operationsLine[i] != '*')
             {
-                number1 = dataSource[0][i] == ' ' ? "" : dataSource[0][i].ToString();
-                var number2 = dataSource[0][i] == ' ' ? "" : dataSource[1][i].ToString();
-                var number3 = dataSource[0][i] == ' ' ? "" : dataSource[2][i].ToString();
-                var number4 = dataSource[0][i] == ' ' ? "" : dataSource[3][i].ToString();    
+                continue;
+            }
+            if (operationsLine[i] == '+' || operationsLine[i] == '*')
+            {
+                var mathProblem = new MathProblem(operationsLine[i]);
+                var indexOfNextPlusOperator = operationsLine.IndexOf('+', i+1);
+                var indexOfNextTimesOperator = operationsLine.IndexOf('*', i+1);
+
+                if (indexOfNextPlusOperator == -1)
+                {
+                    indexOfNextPlusOperator = operationsLine.Length;
+                }
+
+                if (indexOfNextTimesOperator == -1)
+                {
+                    indexOfNextTimesOperator = operationsLine.Length;
+                }
+
+                var indexOfNextOperator = Math.Min(indexOfNextPlusOperator, indexOfNextTimesOperator);
+                                
+
+                for (var j = i; j < indexOfNextOperator; j++)
+                {
+                    for (var line = 0; line < dataSource.Length - 1; line++)
+                    {
+                        numberWorkingString += dataSource[line][j] == ' ' ? "" : dataSource[line][j].ToString();    
+                    }
+                    if (long.TryParse(numberWorkingString, out var workingNumber))
+                    {
+                        mathProblem.Numbers.Add(workingNumber);
+                    }
+
+                    numberWorkingString = "";
+                }
+                problems.Add(mathProblem);
             }
             
         }
-        
-        
-        var operationRegex = new Regex("[+*]");
-        var operations = operationRegex.Matches(dataSource[^1]);;
-
+  
         long sum = 0;
-        for (int i = 0; i < numbers1.Count; i++)
+        foreach (var mathProblem in problems)
         {
-            if (operations[i].Value == "+")
+            if (mathProblem.Operation == '+')
             {
-                sum += long.Parse(numbers1[i].Value) + long.Parse(numbers2[i].Value) + long.Parse(numbers3[i].Value);
+                foreach (var number in mathProblem.Numbers)
+                {
+                    sum += number;
+                }
             }
-            if (operations[i].Value == "*")
+            if (mathProblem.Operation == '*')
             {
-                sum += long.Parse(numbers1[i].Value) * long.Parse(numbers2[i].Value) * long.Parse(numbers3[i].Value);
-            }
+                long factor = 1;
+                foreach (var number in mathProblem.Numbers)
+                {
+                    factor *= number;
+                }
+                sum += factor;
+            }    
         }
         
         return sum;
     }
 
-    
+    public class MathProblem(char c)
+    {
+        public char Operation = c;
+        public List<long> Numbers = new List<long>();
+    }
 }
