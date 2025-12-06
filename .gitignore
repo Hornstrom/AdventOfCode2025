@@ -1,0 +1,18 @@
+# Binary and object files
+[Bb]in/
+[Oo]bj/
+
+# JetBrains Rider/IDE files
+.idea/
+*.iws
+*.iml
+*.ipr
+*.suo
+*.user
+*.userprefs
+.DS_Store
+
+# Temporary files
+temp/
+# Windows thumbnail database
+Thumbs.db
