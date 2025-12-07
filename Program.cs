@@ -19,3 +19,6 @@ Console.WriteLine("=== Advent of Code 2025 === \r\n\r\n");
 
 // Console.WriteLine($"Day 6 Part 1: {new AdventOfCode2025.Day6.Part1.Part1().Run()}");
 // Console.WriteLine($"Day 6 Part 2: {new AdventOfCode2025.Day6.Part2.Part2().Run()}");
+
+// Console.WriteLine($"Day 7 Part 1: {new AdventOfCode2025.Day7.Part1.Part1().Run()}");
+Console.WriteLine($"Day 7 Part 2: {new AdventOfCode2025.Day7.Part2.Part2().Run()}");
